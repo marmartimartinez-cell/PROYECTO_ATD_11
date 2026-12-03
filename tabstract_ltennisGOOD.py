@@ -14,17 +14,29 @@ def comparar_rankings(cantidad=10, top=100):
     ranking_wta = extraer_live_tennis()[:top]
 
     # 2. Diccionario: nombre normalizado -> puesto en el Elo
-    #    (Tennis Abstract no normaliza, así que lo hacemos aquí)
-    puestos_elo = {}
+    #    La posición se calcula ordenando las jugadoras por su Elo, de mayor a menor,
+    #    para no depender de la columna de posición de la web (puede llegar vacía).
+    #    (Tennis Abstract no normaliza los nombres, así que lo hacemos aquí)
+    con_elo = []
     for jugadora in ranking_elo:
-        nombre = normalizar_nombre(jugadora["nombre"])
-        puestos_elo[nombre] = int(jugadora["ranking"])
+        try:
+            con_elo.append((float(jugadora["elo"]), jugadora["nombre"]))
+        except ValueError:
+            continue  # saltamos las filas sin puntuación Elo
 
+    con_elo.sort(reverse=True)
+
+    puestos_elo = {}
+    for posicion, (elo, nombre) in enumerate(con_elo, start=1):
+        puestos_elo[normalizar_nombre(nombre)] = posicion
+    
     # 3. Buscamos cada jugadora de la WTA en el Elo y calculamos la diferencia
     diferencias = []
     sin_cruzar = []
 
     for jugadora in ranking_wta:
+        if not jugadora["ranking"].strip().isdigit():
+            continue
         nombre = jugadora["nombre_normalizado"]
 
         if nombre in puestos_elo:

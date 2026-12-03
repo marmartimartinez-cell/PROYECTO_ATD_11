@@ -5,9 +5,7 @@ from selenium.webdriver.common.by import By
 def extraer_tennis_abstract():
     driver = webdriver.Chrome()
     try:
-        driver.get("https://tennisabstract.com")
-        enlace = driver.find_element(By.LINK_TEXT, "... All Women's Elo Ratings")
-        driver.get(enlace.get_attribute("href"))
+        driver.get("https://tennisabstract.com/reports/wta_elo_ratings.html")
 
         filas = driver.find_elements(By.CSS_SELECTOR, "#reportable tbody tr")
         jugadoras = []
